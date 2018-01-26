@@ -1,4 +1,3 @@
-# Tutorial: Building a Twitter chatbot with Ruby and Sinatra
 ### *Building the SnowBot*
 
 + [Introduction](#intro)
