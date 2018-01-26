@@ -100,7 +100,7 @@ To build out the client-side of a Twitter chatbot, you need to deploy a web app 
 
 These two routes are required, and you also have the option to a web app home page as well. When building a Sinatra app, this means building a *controller* that is mapped to the https://snowbotdev.herokuapp.com/snowbot endpoint with these methods:
 
-```
+```ruby
 require 'sinatra'
 
 class SnowBotApp < Sinatra::Base
@@ -139,7 +139,7 @@ For this project, ngrok was used for initial API testing and development. The fr
 
 For the SnowBot, the https://snowbotdev.herokuapp.com/snowbot URL was registered as where Twitter should send webhook events. When Twitter sends webhook events, it makes a POST request to that endpoint and sends the event encoded as JSON. The controller ```post /snowbot``` method passes that JSON content to an *event manager*.
 
-```
+```ruby
   # Receives DM events.
   post '/snowbot' do
     request.body.rewind
@@ -154,7 +154,7 @@ For the SnowBot, the https://snowbotdev.herokuapp.com/snowbot URL was registered
 
 When Twitter sends a CRC event, it makes a GET request to the registered endpoint along with a ```crc_token``` request parameter. The controller ```get /snowbot``` method takes that token, encodes that token with the client-side *consumer secret*, and responds with that result to Twitter. 
 
-```
+```ruby
   get '/snowbot' do
     crc_token = params['crc_token']
     response = {}
@@ -166,7 +166,7 @@ When Twitter sends a CRC event, it makes a GET request to the registered endpoin
 
 The Ruby code for generating the CRC response hash looks like this:
 
-```
+```ruby
   def generate_crc_response(consumer_secret, crc_token)
     hash = OpenSSL::HMAC.digest('sha256', consumer_secret, crc_token)
     return Base64.encode64(hash).strip!
@@ -183,7 +183,7 @@ That script references the ```SnowBotDev/app/helpers/generate_direct_message_con
 
 The ```build_custom_options``` method builds an ```options``` array with label/description/metadata attributes for each custom chatbot option.
  
- ```
+ ```ruby
  def build_custom_options
 
 	options = []
@@ -225,7 +225,7 @@ end
 
 The ```build_default_options``` method builds an ```options``` array with label/description/metadata attributes for each a set of default options that are added to the end of the custom options. The idea here is that regardless of the custom options a chatbot may have, there will always be a set of default options tacked on. 
 
-```
+```ruby
 def build_default_options
 
 	options = []
@@ -255,7 +255,7 @@ end
 
 The Welcome Message script makes a call the ```generate_welcome_option``` methods, which generates the two sets of options and assembles the resulting Quick Reply JSON.
 
-```
+```ruby
 def generate_welcome_options
 		quick_reply = {}
 		quick_reply['type'] = 'options'
@@ -284,7 +284,7 @@ Chatbots are driven by real-time communication events. The SnowBot receives Twit
 
 The SnowBot (sinatra) controller has a ```post '/snowbot'``` route that passes the incoming webhook event JSON to a ```EventManager``` helper class and its ```handle_event``` method. Here's how that route is implemented:
 
-```
+```ruby
   # Receives Account Activity API webhook events.
   post '/snowbot' do
     request.body.rewind
@@ -307,7 +307,7 @@ We'll split the event management discussion into three parts:
 
 The ```EventManager``` class is implemented in ```SnowBotDev/app/helpers/event_manager.rb```. The ```handle_event``` method examines the incoming (Direct Message) event and determines whether it is a Quick Reply response or a bot command.
 
-```
+```ruby
 def handle_event(events)
 
   events = JSON.parse(events)
@@ -328,7 +328,7 @@ def handle_event(events)
         end
       end
     end
-	end
+  end
 end
 ```
 
@@ -338,7 +338,7 @@ If the event manager is handling a Quick Reply response, the ```handle_quick_rep
 
 When creating Quick Replies, the 'metadata' attribute assigned to it comes back with the Quick Reply response. This 'metadata' attribute enables you to know what Quick Reply is being responded to and react accordingly.
 
-```
+```ruby
 def handle_quick_reply(dm_event)
 
   response_metadata = dm_event['message_create']['message_data']['quick_reply_response']['metadata']
@@ -359,16 +359,16 @@ If the incoming Direct Message is not a Quick Reply response, the message text (
 
 All non-Quick Reply responses are routed to this method. So, this is where you can get fancy with message parsing and building responses. This implementation is simplistic, and only looks for supported commands if the incoming message text is 12 characters or less. If longer than 12 characters, no response is attempted. 
 
-```
-	def handle_command(dm_event)
+```ruby
+def handle_command(dm_event)
 
-		#Since this DM is not a response to a QR, let's check for other 'action' commands
+  #Since this DM is not a response to a QR, let's check for other 'action' commands
+  request = dm_event['message_create']['message_data']['text']
+  user_id = dm_event['message_create']['sender_id']		
 
-		request = dm_event['message_create']['message_data']['text']
-		user_id = dm_event['message_create']['sender_id']		
-
-		if request.length <= COMMAND_MESSAGE_LIMIT and (request.downcase.include? 'bot' or request.downcase.include? 'home' or request.downcase.include? 'main' or request.downcase.include? 'hello' or request.downcase.include? 'back')
-			@DMSender.send_welcome_message(user_id)
+  if request.length <= COMMAND_MESSAGE_LIMIT and (request.downcase.include? 'bot' or request.downcase.include? 'home' or 
+    request.downcase.include? 'main' or request.downcase.include? 'hello' or request.downcase.include? 'back')
+      @DMSender.send_welcome_message(user_id)
 
 end
 
@@ -392,30 +392,30 @@ The SnowBot was written with a goal of having common code that can be easily por
 
 Here is what the 'packaging' looks like for default options:
 
-```
+```ruby
 def build_default_options
 
-	options = []
+  options = []
 
-	option = {}
-	option['label'] = '❓ Learn more about this system'
-	option['description'] = 'At least a link to underlying code...'
-	option['metadata'] = 'learn_more'
-	options << option
+  option = {}
+  option['label'] = '❓ Learn more about this system'
+  option['description'] = 'At least a link to underlying code...'
+  option['metadata'] = 'learn_more'
+  options << option
 
-	option = {}
-	option['label'] = '☔ Help'
-	option['description'] = 'Help with system commands'
-	option['metadata'] = 'help'
-	options << option
+  option = {}
+  option['label'] = '☔ Help'
+  option['description'] = 'Help with system commands'
+  option['metadata'] = 'help'
+  options << option
 
-	option = {}
-	option['label'] = '⌂ Home'
-	option['description'] = 'Go back home'
-	option['metadata'] = "return_home"
-	options << option	
+  option = {}
+  option['label'] = '⌂ Home'
+  option['description'] = 'Go back home'
+  option['metadata'] = "return_home"
+  options << option	
 
-	options
+  options
 end
 ```
 
@@ -428,16 +428,16 @@ Here is where the help contents are built: ```generate_system_help(recipient_id)
 
 The needed context is provided with the Quick Reply *metadata* field in the GenerateDirectMessageContent class. When a list option choice is displayed, the *Back* button is added to the options with its *metadata* field set to ```go_back #{type}``` where type is either 'locations', 'links', or 'playlists'.
 
-```
-	option = {}
-	option['label'] = '⬅ Back'
-	option['description'] = 'Previous list...' if description
-	option['metadata'] = "go_back #{type} "
+```ruby
+  option = {}
+  option['label'] = '⬅ Back'
+  option['description'] = 'Previous list...' if description
+  option['metadata'] = "go_back #{type} "
 ```
 
 When the user selects a *Back* button, that event arrives in the EventManager class. There the *metadata* field is examined and the *type* is checked. Based on that, we know what option list to send to the user.
 
-```
+```ruby
   if response_metadata.include? 'go_back'
 
 	type =  response_metadata['go_back'.length..-1].strip
@@ -514,7 +514,6 @@ media_id = @upload_client.upload(File.new(media_path))
 ```
 
 That ID is then sent along with the JSON generated for the Direct Message. 
-
 
 ```
 attachment['type'] = "media"
