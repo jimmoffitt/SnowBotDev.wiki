@@ -184,41 +184,40 @@ That script references the ```SnowBotDev/app/helpers/generate_direct_message_con
 The ```build_custom_options``` method builds an ```options``` array with label/description/metadata attributes for each custom chatbot option.
  
  ```ruby
- def build_custom_options
+def build_custom_options
+  options = []
+  
+  option = {}
+  option['label'] = "#{BOT_CHAR} See snow picture 📷"
+  option['description'] = 'Come on, take a look...'
+  option['metadata'] = 'see_photo'
+  options << option
 
-	options = []
+  option = {}
+  option['label'] = "#{BOT_CHAR} Request snow report"
+  option['description'] = 'SnoCountry.com reports for select areas.'
+  option['metadata'] = 'snow_report'
+  options << option
 
-	option = {}
-	option['label'] = "#{BOT_CHAR} See snow picture 📷"
-	option['description'] = 'Come on, take a look...'
-	option['metadata'] = 'see_photo'
-	options << option
+  option = {}
+  option['label'] = "#{BOT_CHAR} Weather data from anywhere"
+  option['description'] = 'Select an exact location or Twitter Place...'
+  option['metadata'] = 'weather_info'
+  options << option
 
-	option = {}
-	option['label'] = "#{BOT_CHAR} Request snow report"
-	option['description'] = 'SnoCountry.com reports for select areas.'
-	option['metadata'] = 'snow_report'
-	options << option
+  option = {}
+  option['label'] = "#{BOT_CHAR} Learn something new about snow"
+  option['description'] = 'Other than it melts around 32°F and is fun to slide on...'
+  option['metadata'] = 'learn_snow'
+  options << option
 
-	option = {}
-	option['label'] = "#{BOT_CHAR} Weather data from anywhere"
-	option['description'] = 'Select an exact location or Twitter Place...'
-	option['metadata'] = 'weather_info'
-	options << option
+  option = {}
+  option['label'] = "#{BOT_CHAR} Get geo, weather themed playlist"
+  option['description'] = "Carefully curated Spotify playlists...'"
+  option['metadata'] = 'snow_music'
+  options << option
 
-	option = {}
-	option['label'] = "#{BOT_CHAR} Learn something new about snow"
-	option['description'] = 'Other than it melts around 32°F and is fun to slide on...'
-	option['metadata'] = 'learn_snow'
-	options << option
-
-	option = {}
-	option['label'] = "#{BOT_CHAR} Get geo, weather themed playlist"
-	option['description'] = "Carefully curated Spotify playlists...'"
-	option['metadata'] = 'snow_music'
-	options << option
-
-	options
+  options
 
 end
 ```
@@ -228,27 +227,27 @@ The ```build_default_options``` method builds an ```options``` array with label/
 ```ruby
 def build_default_options
 
-	options = []
+  options = []
 
-	option = {}
-	option['label'] = '❓ Learn more about this system'
-	option['description'] = 'At least a link to underlying code...'
-	option['metadata'] = 'learn_more'
-	options << option
+  option = {}
+  option['label'] = '❓ Learn more about this system'
+  option['description'] = 'At least a link to underlying code...'
+  option['metadata'] = 'learn_more'
+  options << option
 
-	option = {}
-	option['label'] = '☔ Help'
-	option['description'] = 'Help with system commands'
-	option['metadata'] = 'help'
-	options << option
+  option = {}
+  option['label'] = '☔ Help'
+  option['description'] = 'Help with system commands'
+  option['metadata'] = 'help'
+  options << option
 
-	option = {}
-	option['label'] = '⌂ Home'
-	option['description'] = 'Go back home'
-	option['metadata'] = "return_home"
-	options << option
+  option = {}
+  option['label'] = '⌂ Home'
+  option['description'] = 'Go back home'
+  option['metadata'] = "return_home"
+  options << option
 
-	options
+  options
 
 end
 ```
@@ -257,23 +256,24 @@ The Welcome Message script makes a call the ```generate_welcome_option``` method
 
 ```ruby
 def generate_welcome_options
-		quick_reply = {}
-		quick_reply['type'] = 'options'
-		quick_reply['options'] = []
+		
+  quick_reply = {}
+  quick_reply['type'] = 'options'
+  quick_reply['options'] = []
 
-		custom_options = []
-		custom_options = build_custom_options
-		custom_options.each do |option|
-			quick_reply['options'] << option
-		end
+  custom_options = []
+  custom_options = build_custom_options
+  custom_options.each do |option|
+    quick_reply['options'] << option
+  end
 
-		default_options = []
-		default_options = build_default_options
-		default_options.each do |option|
-			quick_reply['options'] << option
-		end
+  default_options = []
+  default_options = build_default_options
+  default_options.each do |option|
+    quick_reply['options'] << option
+  end
 
-		quick_reply
+  quick_reply
 end
 ```
 ![](https://github.com/jimmoffitt/SnowBotDev/blob/master/docs/screenshots/welcome_message.jpg)
@@ -285,14 +285,14 @@ Chatbots are driven by real-time communication events. The SnowBot receives Twit
 The SnowBot (sinatra) controller has a ```post '/snowbot'``` route that passes the incoming webhook event JSON to a ```EventManager``` helper class and its ```handle_event``` method. Here's how that route is implemented:
 
 ```ruby
-  # Receives Account Activity API webhook events.
-  post '/snowbot' do
-    request.body.rewind
-    events = request.body.read
-    manager = EventManager.new
-    manager.handle_event(events)
-    status 200
-  end
+# Receives Account Activity API webhook events.
+post '/snowbot' do
+  request.body.rewind
+  events = request.body.read
+  manager = EventManager.new
+  manager.handle_event(events)
+  status 200
+end
 ```
 
 The entire app controller code is at [SnowBotDev/app/controllers/snow_bot_dev_app.rb](https://github.com/jimmoffitt/SnowBotDev/blob/master/app/controllers/snow_bot_dev_app.rb).
