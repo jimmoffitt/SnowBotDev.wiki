@@ -12,11 +12,11 @@
 ## Introduction <a id="intro" class="tall">&nbsp;</a>
 There are several 'plumbing' details that need attention before you can start receiving webhook events in your event consumer application. This script helps automate the fundamental plumbing of the webhook-based Account Activity (AA) API. These are summed up in our ["Security Webhooks"](https://developer.twitter.com/en/docs/accounts-and-users/subscribe-account-activity/guides/securing-webhooks) and ["Managing webhooks and subscriptions"](https://developer.twitter.com/en/docs/accounts-and-users/subscribe-account-activity/guides/managing-webhooks-and-subscriptions) documentations. 
 
-Specifically, this script helps with the steps below. See our Accounty Activity API references ([Standard/Premium](https://developer.twitter.com/en/docs/accounts-and-users/subscribe-account-activity/api-reference/aaa-standard-all) and [Enterprise](https://developer.twitter.com/en/docs/accounts-and-users/subscribe-account-activity/api-reference/aaa-enterprise)) for the details. 
+Specifically, this script helps with the steps below. See our Account Activity API references ([Standard/Premium](https://developer.twitter.com/en/docs/accounts-and-users/subscribe-account-activity/api-reference/aaa-standard-all) and [Enterprise](https://developer.twitter.com/en/docs/accounts-and-users/subscribe-account-activity/api-reference/aaa-enterprise)) for the details. 
 
-Note: this script is currently written wo work with the *enterprise* endpoints, the only difference is the URL endpoint details noted below.
+Note: this script is currently written to work with the *enterprise* endpoints, the only difference is the URL endpoint details noted below.
 
-+ Telling Twitter where to send webhook events. This can be a one-time action, but at some point you will likely need to update the client-side web URL for receiving webhook events. This script manages calls to the API 'set URL' method at these endpoints:
++ Telling Twitter where to send webhook events. This can be a one-time action, but at some point, you will likely need to update the client-side web URL for receiving webhook events. This script manages calls to the API 'set URL' method at these endpoints:
   + Standard: https://api.twitter.com/1.1/account_activity/direct_messages/{:env_name}/webhooks.json 
   + Enterprise: https://api.twitter.com/1.1/account_activity/webhooks.json 
 
@@ -25,14 +25,14 @@ Note: this script is currently written wo work with the *enterprise* endpoints, 
   + Enterprise: https://api.twitter.com/1.1/account_activity/webhooks/{:webhook_id}/subscriptions/all.json 
 
 + Managing CRC events from Twitter, and manually triggering those events.
-In order to start working with the Account Activity API, your event consumer needs to correctly respond to CRC challenges from Twitter. In fact, you will not be able to set up your web hook consumer URL until this step is made. This script manages calls to the API 'test CRC' method at these endpoints:
+In order to start working with the Account Activity API, your event consumer needs to correctly respond to CRC challenges from Twitter. In fact, you will not be able to set up your webhook consumer URL until this step is made. This script manages calls to the API 'test CRC' method at these endpoints:
   + Standard: https://api.twitter.com/1.1/account_activity/all/{:env_name}/webhooks/{:webhook_id}.json 
   + Enterprise: https://api.twitter.com/1.1/account_activity/webhooks/{:webhook_id}.json 
 
 This script comes along with a clone of the [SnowBotDev repository](https://github.com/jimmoffitt/SnowBotDev), in the ./scripts directory.
 There is also a script for [managing Direct Message Welcome messages](https://github.com/jimmoffitt/SnowBotDev/blob/master/scripts/setup_welcome_messages.rb).
 
-If you are a Node.js developer, checkout these [Node-based scripts for managing webhooks](https://github.com/twitterdev/twitter-webhook-boilerplate-node/tree/master/example_scripts/webhook_management).
+If you are a Node.js developer, check out these [Node-based scripts for managing webhooks](https://github.com/twitterdev/twitter-webhook-boilerplate-node/tree/master/example_scripts/webhook_management).
 
 
 ## Getting started <a id="getting-started" class="tall">&nbsp;</a>
@@ -177,7 +177,7 @@ If you receive this message you'll need to wait to retry. The default rate limit
 
 Sometimes you need to have the Twitter AA API point to a new client-side webhook URL. When building a bot, you may have Twitter initially send webhook events to a development site, then later point to a production system. 
 
-When this is the case, you need to first delete the current webhook maping, then create a new one. 
+When this is the case, you need to first delete the current webhook mapping, then create a new one. 
 
 +  setup_webhooks.rb -t "list"
     
